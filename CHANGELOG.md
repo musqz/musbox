@@ -1,6 +1,12 @@
 # Changelog
 
 ## Unreleased
+- Add Settings → Conky: switch conky on or off, and open the Conky manager.
+- Add Screenshot → Select window.
+- Rename Settings in the start menu to Musbox settings.
+- Show only the check interval and notification switch in Settings → Updates.
+- Remove Names and Dots from the workspace labels menu; the Dock preset uses Icons.
+- Show the saved mirror list after Reflector.
 - Remove the second Settings row, Sessions and Lock screen from the default start menu.
 - Install `nwg-look` for GTK theme settings.
 - Install the BeautySolar icon theme with `./install.sh`.
