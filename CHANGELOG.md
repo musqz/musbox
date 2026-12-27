@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 0.2.0beta6 - 2026-12-27
 - Show the BeautySolar tray icon for Vorta.
 - Add `mbwl-version`: versions, system and paths beside the MUS logo, for bug reports and developers.
 - Add your own icon theme to the menu list by folder name, and remove it again.

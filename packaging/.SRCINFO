@@ -1,6 +1,6 @@
 pkgbase = musbox
 	pkgdesc = Labwc session for Wayland: menu, waybar bar, wallpaper colors, hotkeys and tools
-	pkgver = 0.2.0beta5
+	pkgver = 0.2.0beta6
 	pkgrel = 1
 	url = https://github.com/musqz/musbox
 	install = musbox.install
@@ -71,7 +71,7 @@ pkgbase = musbox
 	optdepends = wob: volume bar (mbwl-volume)
 	optdepends = blueman: bluetooth entry in the settings panel
 	optdepends = wdisplays: displays entry in the settings panel
-	source = musbox-0.2.0beta5.tar.gz::https://github.com/musqz/musbox/archive/refs/tags/v0.2.0beta5.tar.gz
-	sha256sums = 8ddf7f6c4461f6b39ae305cd0d357adbd54541d7110e7ce1184d474f4ccb8548
+	source = musbox-0.2.0beta6.tar.gz::https://github.com/musqz/musbox/archive/refs/tags/v0.2.0beta6.tar.gz
+	sha256sums = SKIP
 
 pkgname = musbox
