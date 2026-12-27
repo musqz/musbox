@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+
+## 0.2.0beta7 - 2026-12-27
 - Add Settings → Conky: switch conky on or off, and open the Conky manager.
 - Add Screenshot → Select window.
 - Rename Settings in the start menu to Musbox settings.
