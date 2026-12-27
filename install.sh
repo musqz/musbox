@@ -95,6 +95,7 @@ fittsmon https://github.com/musqz/fittsmon.git packaging
 fittsmon-wl-gui https://github.com/musqz/fittsmon-wl-gui.git packaging
 tabdock https://github.com/musqz/tabdock.git packaging
 jumpapp-ng https://aur.archlinux.org/jumpapp-ng.git .
+beautysolar-icon-theme https://github.com/musqz/beautysolar-icon-theme.git packaging
 EOF
 # drop the names a build has provided since
 (( ${#missing[@]} == 0 )) || mapfile -t missing < <(pacman -T "${missing[@]}" | sort -u)
