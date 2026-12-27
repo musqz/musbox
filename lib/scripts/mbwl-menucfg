@@ -240,17 +240,10 @@ def add_icon_theme() -> None:
 
 
 def icon_installs() -> str:
-    """csv lines that install a missing set (one line per package) in a terminal, where sudo asks for the password."""
-    if not shutil.which("pacman"):
-        return ""
-    have, seen, out = set(icon_themes()), set(), ""
-    for theme, pkg in ICON_THEMES.items():
-        if theme not in have and pkg not in seen and not any(ICON_THEMES[t] == pkg for t in have):
-            seen.add(pkg)
-            name = "Sardi" if pkg == "sardi-icons" else theme.replace("-", " ")
-            cmd = f"mbwl-term -e sh -c 'sudo pacman -S --needed {pkg}; read -r'"
-            out += f'Install {name} icons,mbwl-settings --do "{cmd}" --tag icons,system-software-install\n'
-    return out
+    """csv title lines naming the packages of the missing sets; installing them is up to the user."""
+    have = {ICON_THEMES[t] for t in icon_themes()}
+    missing = [p for p in dict.fromkeys(ICON_THEMES.values()) if p not in have]
+    return "".join(f"^sep({t})\n" for t in ["Install manually:", *missing]) if missing else ""
 
 
 def choices(key: str, names: list[str], icon: str, tag: str) -> str:

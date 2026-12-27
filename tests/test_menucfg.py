@@ -108,16 +108,16 @@ class MenuCfgTest(unittest.TestCase):
     def test_icon_theme_list_is_the_mabox_selection(self):
         self.assertTrue(set(mc.icon_themes()) <= set(mc.ICON_THEMES))
 
-    def test_missing_icon_sets_offer_an_install(self):
-        with mock.patch.object(mc.shutil, "which", return_value="/usr/bin/pacman"):
-            with mock.patch.object(mc, "icon_themes", return_value=["Papirus"]):
-                out = mc.icon_installs()
-            self.assertIn("pacman -S --needed numix-circle-icon-theme", out)
-            self.assertEqual(out.count("sardi-icons"), 1)
-            self.assertNotIn("papirus", out)
-            with mock.patch.object(mc, "icon_themes", return_value=["Papirus", "Sardi-Flat"]):
-                self.assertNotIn("sardi", mc.icon_installs())
-        with mock.patch.object(mc.shutil, "which", return_value=None):
+    def test_missing_icon_sets_are_named(self):
+        with mock.patch.object(mc, "icon_themes", return_value=["Papirus"]):
+            out = mc.icon_installs()
+        self.assertIn("^sep(numix-circle-icon-theme)", out)
+        self.assertEqual(out.count("sardi-icons"), 1)
+        self.assertNotIn("papirus", out)
+        self.assertNotIn("pacman", out)
+        with mock.patch.object(mc, "icon_themes", return_value=["Papirus", "Sardi-Flat"]):
+            self.assertNotIn("sardi", mc.icon_installs())
+        with mock.patch.object(mc, "icon_themes", return_value=list(mc.ICON_THEMES)):
             self.assertEqual(mc.icon_installs(), "")
 
     def test_icon_theme_menu_parses(self):
@@ -125,15 +125,13 @@ class MenuCfgTest(unittest.TestCase):
         from contextlib import redirect_stdout
         from mbwl_menu.csvparse import parse
         buf = StringIO()
-        with mock.patch.object(mc.shutil, "which", return_value="/usr/bin/pacman"), \
-                mock.patch.object(mc, "desktop_theme", return_value="Papirus"), mock.patch.object(mc, "preview", return_value="folder"), \
+        with mock.patch.object(mc, "desktop_theme", return_value="Papirus"), mock.patch.object(mc, "preview", return_value="folder"), \
                 mock.patch.object(mc, "icon_themes", return_value=["Papirus"]), redirect_stdout(buf):
             mc.main(["--icon-themes"])
         items = [i for i in parse(buf.getvalue())["root"] if i.kind == "item"]
         names = [i.desc for i in items]
         self.assertEqual(names[0], "◉ Papirus")
-        install = next(i for i in items if i.desc == "Install Sardi icons")
-        self.assertEqual(install.cmd, "mbwl-settings --do \"mbwl-term -e sh -c 'sudo pacman -S --needed sardi-icons; read -r'\" --tag icons")
+        self.assertFalse([n for n in names if n.startswith("Install ")])
 
     def test_theme_icons_in_menus(self):
         mc.main(["set", "menu_icons=solar"])
