@@ -31,6 +31,9 @@ LISTS = [os.path.join(CFG, "settings.csv"), "/usr/share/musbox/settings.csv",
 ON, OFF = "◉", "○"
 
 
+ROOT = "root"
+
+
 def output(*cmd: str) -> str:
     try:
         return subprocess.run(cmd, capture_output=True, text=True).stdout
@@ -49,7 +52,9 @@ def render(header_on: bool = True, only: str = "") -> str:
     if not path:
         sys.exit("mbwl-settings: settings.csv not found")
     text = open(path, encoding="utf-8").read()
-    if only:
+    if only == ROOT:  # everything above the first ^tag: what the panel shows when it opens
+        text = text.split("\n^tag(", 1)[0] + "\n"
+    elif only:
         m = re.search(rf"^\^tag\({re.escape(only)}\)\n.*?(?=^\^tag\(|\Z)", text, flags=re.M | re.S)
         text = m.group(0) if m else ""
     loaders = {"bar": lambda: status("mbwl-bar"), "hwmon": lambda: status("mbwl-hwmon"), "menu": lambda: status("mbwl-menucfg"), "notify": lambda: status("mbwl-notifycfg"), "power": lambda: status("mbwl-powercfg"), "lock": lambda: status("mbwl-lockcfg"), "greeter": lambda: status("mbwl-greeter"), "logo": mbwl_logo.status, "wallpaper": lambda: status("mbwl-wallpaper"),
@@ -394,7 +399,7 @@ def mbwl_profile_colors(name: str) -> list[str]:
 
 
 def open_panel(tag: str) -> None:
-    os.execvp("mbwl-menu", ["mbwl-menu", "--place", "settings", "--csv-cmd", "mbwl-settings --csv", "--tag", tag])
+    os.execvp("mbwl-menu", ["mbwl-menu", "--place", "settings", "--first-cmd", "mbwl-settings --csv --only root", "--csv-cmd", "mbwl-settings --csv", "--tag", tag])
 
 
 def main(argv: list[str]) -> None:

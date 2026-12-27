@@ -628,6 +628,8 @@ def write_all(c: dict[str, str], source: str, wall: str) -> None:
 def apply(c: dict[str, str], source: str, wall: str, reload: bool) -> None:
     write_all(c, source, wall)
     if reload and os.environ.get("WAYLAND_DISPLAY"):
+        # draw the start menu picture now, so opening the menu only has to load it
+        subprocess.run([os.path.join(HERE, "mbwl-header"), "start"], check=False, stdout=subprocess.DEVNULL)
         write_logos(c)
         subprocess.run(["labwc", "-r"], check=False)
         subprocess.run([os.path.join(HERE, "mbwl-conky"), "recolor"], check=False)

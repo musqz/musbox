@@ -171,6 +171,12 @@ class SettingsTest(unittest.TestCase):
         self.assertEqual([i.cmd for i in menus["diff_menu"] if i.desc == "Edit file"], ["geany /y"])
         self.assertFalse(any("mbwl-reset-wl" in i.cmd for i in menus["diff_menu"] if i.kind == "item"))
 
+    def test_root_only_is_the_root_of_the_whole_panel(self):
+        full = parse(self.render({}))["root"]
+        quick = parse(st.render(only="root"))
+        self.assertEqual(list(quick), ["root"])
+        self.assertEqual([(i.desc, i.submenu) for i in quick["root"]], [(i.desc, i.submenu) for i in full])
+
     def test_clock_command_keeps_format_and_quotes(self):
         items = self.items(self.render({}), "barclock")
         self.assertIn("'clock_format=%a %d %b %H:%M'", items["○ Date and time"].cmd)
