@@ -1,6 +1,10 @@
 # Changelog
 
 ## Unreleased
+- Remove the second Settings row, Sessions and Lock screen from the default start menu.
+- Install `nwg-look` for GTK theme settings.
+- Install the BeautySolar icon theme with `./install.sh`.
+- List the packages of missing icon sets instead of offering to install them.
 
 ## 0.2.0beta6 - 2026-12-27
 - Show the BeautySolar tray icon for Vorta.
