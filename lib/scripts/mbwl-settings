@@ -12,7 +12,6 @@ import json
 import os
 import re
 import shlex
-import shutil
 import subprocess
 import sys
 import time
@@ -142,11 +141,7 @@ def config_diffs() -> str:
         reload = " && mbwl-settings --reload" if name in ("rc", "menu") else ""
         subs += f"^tag(diff_{name})\n^sep({label})\n"
         if state == "differs":
-            run = f"mbwl-reset-wl -c {name}"
-            if not shutil.which("meld"):
-                run = f"mbwl-term -e sh -c '{run}; read -r'"
-            label_run = "Compare and edit in meld" if shutil.which("meld") else "Show differences (install meld to edit)"
-            subs += f'{label_run},mbwl-settings --do "{run}{reload}" --tag confdiff,document-edit\n'
+            subs += f'Compare and edit in meld,mbwl-settings --do "mbwl-reset-wl -c {name}{reload}" --tag confdiff,document-edit\n'
         subs += f'Reset to default (keeps a backup),mbwl-settings --do "mbwl-reset-wl {name}{reload}" --tag confdiff,edit-undo\n'
     return top + subs
 

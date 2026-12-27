@@ -9,6 +9,7 @@ swaylock
 kanshi
 kitty
 nwg-look
+meld
 grim
 slurp
 wf-recorder
