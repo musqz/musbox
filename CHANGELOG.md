@@ -11,6 +11,8 @@
 - Install `nwg-look` for GTK theme settings.
 - Install the BeautySolar icon theme with `./install.sh`.
 - List the packages of missing icon sets instead of offering to install them.
+- Edit, compare in `meld`, open the folder of or reset each config in Settings → System → Config differences.
+- Open the start menu and settings panel faster.
 
 ## 0.2.0beta6 - 2026-12-27
 - Show the BeautySolar tray icon for Vorta.
