@@ -10,9 +10,9 @@
 
 <h4 align="center">Beta: config files and hotkeys can change between releases.</h4>
 
-<h4 align="center">The goal is to work on all Arch-based distros.</h4>
+< align="center">The goal is to work on all Arch-based distros.</>
 
-<h4 align="center">Created and developed with claude-code pro.</h4>
+<h align="center">Created and developed with claude-code pro.</>
 
 
 <p align="center">
