@@ -10,8 +10,10 @@
 
 <h4 align="center">Beta: config files and hotkeys can change between releases.</h4>
 
-The goal is to work on all Arch-based distros.
-Created and developed with claude-code pro.
+<h4 align="center">The goal is to work on all Arch-based distros.</h4>
+
+<h4 align="center">Created and developed with claude-code pro.</h4>
+
 
 <p align="center">
   <a href="docs/img/screenshot.jpg"><img src="docs/img/screenshot.jpg" width="100%" alt="Desktop with the bar, the settings menu, conky panels and the audio visualizer"></a>
