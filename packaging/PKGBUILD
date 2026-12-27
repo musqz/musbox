@@ -8,7 +8,7 @@ url='https://github.com/musqz/musbox'
 license=('GPL-3.0-or-later')
 depends=('python' 'python-gobject' 'python-pywayland' 'python-cairo' 'glib2' 'gdk-pixbuf2' 'pango' 'gtk3' 'gtk-layer-shell' 'labwc' 'waybar' 'conky' 'swaync' 'pacman-contrib'
          'swaybg' 'swayidle' 'swaylock' 'kanshi' 'kitty' 'grim' 'slurp' 'wf-recorder' 'wlr-randr' 'wlopm'
-         'wtype' 'wlrctl' 'wl-clipboard' 'yad' 'libnotify' 'mpv' 'playerctl' 'imagemagick' 'geany' 'gmrun'
+         'wtype' 'wlrctl' 'wl-clipboard' 'yad' 'libnotify' 'mpv' 'playerctl' 'imagemagick' 'geany' 'gmrun' 'meld'
          'xdotool' 'xorg-xprop' 'xorg-xwininfo' 'xorg-xrandr')
 optdepends=('swaylock-effects: lock screen clock and blurred live screen (replaces swaylock)'
             'greetd: the login screen of mbwl-greeter (mbwl-greeter switch)'

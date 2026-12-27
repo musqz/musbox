@@ -65,5 +65,6 @@ $ mbwl-version
 
 - The config is copied to `~/.config/musbox/` on the first start only; an update does not change it.
 - `mbwl-reset-wl` lists the differences with the package defaults; `mbwl-reset-wl <item>` resets one.
+- Settings → System → Config differences: compare and edit in meld, or reset.
 - Personal autostart lines go in `~/.config/musbox/autostart.local`.
 - Capture folders: `~/.config/musbox/capture.conf` with `shot_dir=`, `rec_dir=`, `iv_dir=`, `gif_dir=`.

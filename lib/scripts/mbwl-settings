@@ -61,7 +61,8 @@ def render(header_on: bool = True, only: str = "") -> str:
                      "{greeter_profiles}\n": lambda: output("mbwl-greeter", "profile", "menu"), "{greeter_colors}\n": greeter_colors,
                      "{greeter_styles}\n": lambda: output("mbwl-greeter", "styles"),
                      "{cava_title}\n": lambda: cava_title() if header_on else "", "{cava_banner}\n": lambda: cava_banner() if header_on else "", "{cava_follow}\n": cava_follow, "{cava_reverse}\n": cava_reverse, "{cava_style}\n": cava_style, "{cava_themes}\n": lambda: output("mbwl-cavacfg", "--themes"), "{colors_styles}\n": styles, "{colorize_panel}\n": colorize, "{cava_colors}\n": cava_colors,
-                     "{workspace_icons}\n": workspace_icons, "{logo_panel}\n": logo_panel, "{tray_icons}\n": tray_icons, "{default_apps}\n": lambda: output("mbwl-default-apps", "menu"), "{frame_colors}\n": frame_colors}
+                     "{workspace_icons}\n": workspace_icons, "{logo_panel}\n": logo_panel, "{tray_icons}\n": tray_icons, "{default_apps}\n": lambda: output("mbwl-default-apps", "menu"), "{frame_colors}\n": frame_colors,
+                     "{config_diffs}\n": config_diffs}
     # every status and generated block is a tool run of 30-60 ms: run them together
     with ThreadPoolExecutor(max_workers=20) as pool:
         loading = {k: pool.submit(loaders[k]) for k in wanted}
@@ -125,6 +126,28 @@ def workspace_icons() -> str:
         known = any(have == g for g, _ in ICON_CHOICES)
         out += f'{OFF if known else ON} Default,mbwl-settings --do "mbwl-workspaces icon {i}" --tag wsicons,edit-undo\n'
     return out
+
+
+def config_diffs() -> str:
+    """The configs of mbwl-reset-wl, each with a submenu; a changed one can be edited in meld or reset."""
+    rows = [line.split(maxsplit=2) for line in output("mbwl-reset-wl").splitlines() if line.strip()]
+    top, subs = "^tag(confdiff)\n^sep(Config differences)\n", ""
+    # not xdg-open: that would hand rc.xml or a csv to a browser or spreadsheet
+    app = output("xdg-mime", "query", "default", "text/plain").strip()
+    editor = f"gtk-launch {shlex.quote(app)}" if app else "geany"
+    for name, state, path in rows:
+        label = f"{name}: {state}"
+        top += f"{label},^checkout(diff_{name}),{'document-edit' if state in ('differs', 'missing') else 'object-select'}\n"
+        reload = " && mbwl-settings --reload" if name in ("rc", "menu") else ""
+        subs += f"^tag(diff_{name})\n^sep({label})\n"
+        if state == "differs":
+            subs += f'Compare and edit in meld,mbwl-settings --do "mbwl-reset-wl -c {name}{reload}" --tag confdiff,document-edit\n'
+        if state != "missing":
+            subs += f"Edit file,{editor} {shlex.quote(path)},document-edit\n"
+        subs += f"Open folder,pcmanfm {shlex.quote(os.path.dirname(path))},folder\n"
+        if state in ("differs", "missing"):
+            subs += f'Reset,mbwl-settings --do "mbwl-reset-wl {name}{reload}" --tag confdiff,edit-undo\n'
+    return top + subs
 
 
 def logo_panel() -> str:
@@ -389,6 +412,9 @@ def main(argv: list[str]) -> None:
         sys.stdout.write(render("--no-header" not in argv, opt("--only", "")))
     elif "--palettes" in argv:
         sys.stdout.write(palettes())
+    elif "--reload" in argv:
+        subprocess.run(["labwc", "-r"], check=False)
+        mbwl_conf.restart_conky()
     elif "--do" in argv:
         subprocess.run(["sh", "-c", opt("--do", "true")], check=False)
         if os.environ.get("MBWL_ONESHOT"):
