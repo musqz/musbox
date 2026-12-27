@@ -12,7 +12,7 @@
 
 <align="center">align="center">The goal is to work on all Arch-based distros.</>
 
-<align="center">Created and developed with claude-code pro.</>
+<p align="center">Created and developed with claude-code pro.</p>
 
 
 <p align="center">
