@@ -72,6 +72,6 @@ pkgbase = musbox
 	optdepends = blueman: bluetooth entry in the settings panel
 	optdepends = wdisplays: displays entry in the settings panel
 	source = musbox-0.2.0beta6.tar.gz::https://github.com/musqz/musbox/archive/refs/tags/v0.2.0beta6.tar.gz
-	sha256sums = SKIP
+	sha256sums = 568ff8e966b90b77b82367dc9e5c377ddab4aadda52425d2c4c131ddec0c6759
 
 pkgname = musbox
