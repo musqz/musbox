@@ -133,12 +133,22 @@ def render(name: str, bars: bool, path: str, wallpaper: bool = True, calm: bool 
     os.replace(path + ".tmp", path)
 
 
-def fresh(path: str) -> bool:
-    """The image is newer than the settings, colors and code it was drawn from (the wallpaper changes colors.conf)."""
+def key(wallpaper: bool) -> str:
+    """What the picture is drawn from: the colors, the wallpaper file and this code."""
+    col = colors()
+    parts = [repr(sorted(col.items())), str(wallpaper)]
+    for f in (os.path.expanduser(col.get("wallpaper", "")), os.path.realpath(__file__)):
+        try:
+            parts.append(str(os.path.getmtime(f)))
+        except OSError:
+            parts.append("")
+    return "\n".join(parts)
+
+
+def fresh(path: str, wanted: str) -> bool:
     try:
-        made = os.path.getmtime(path)
-        inputs = [os.path.join(mbwl_conf.cfg_dir(), f) for f in ("mbwl.conf", "colors.conf")] + [os.path.realpath(__file__)]
-        return all(made > os.path.getmtime(f) for f in inputs if os.path.exists(f))
+        with open(path + ".key", encoding="utf-8") as f:
+            return f.read() == wanted and os.path.isfile(path)
     except OSError:
         return False
 
@@ -153,9 +163,13 @@ def row(name: str, bars: bool = False, wallpaper: bool = True, calm: bool = Fals
         return ""
     line = ",,%s,,banner=1 header=1" % path
     try:
-        if not bars and fresh(path):
+        wanted = key(wallpaper)
+        if not bars and fresh(path, wanted):
             return line
         render(name, bars, path, wallpaper, calm)
+        if not bars:
+            with open(path + ".key", "w", encoding="utf-8") as f:
+                f.write(wanted)
     except Exception as exc:
         print(f"mbwl-header: {exc}", file=sys.stderr)
         return ""

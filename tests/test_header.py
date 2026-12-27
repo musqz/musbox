@@ -48,6 +48,20 @@ class HeaderTest(unittest.TestCase):
         self.assertTrue(line.startswith(",,") and line.endswith(",,banner=1 header=1"))
         self.assertTrue(os.path.isfile(line.split(",,")[1]))
 
+    def test_picture_is_only_redrawn_when_its_inputs_change(self):
+        colors = os.path.join(self.tmp.name, "musbox", "colors.conf")
+        with open(colors, "w", encoding="utf-8") as f:
+            f.write("accent=#ff0000\n")
+        image = mbwl_header.row("start").split(",,")[1]
+        os.utime(image, (1, 1))
+        self.conf("item_height = 30\n")
+        mbwl_header.row("start")
+        self.assertEqual(os.path.getmtime(image), 1)
+        with open(colors, "w", encoding="utf-8") as f:
+            f.write("accent=#00ff00\n")
+        mbwl_header.row("start")
+        self.assertGreater(os.path.getmtime(image), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

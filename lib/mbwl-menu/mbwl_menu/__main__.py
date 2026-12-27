@@ -3,6 +3,7 @@ import os
 import signal
 import subprocess
 import sys
+import threading
 
 from . import config, xdgapps
 from .csvparse import ROOT, dump, parse
@@ -32,11 +33,42 @@ def default_csvs() -> list[str]:
 
 def header(name: str) -> list:
     """The banner row of mbwl-header, empty when headers are off or the tool is missing."""
+    here = os.path.dirname(os.path.realpath(__file__))
+    # installed: /usr/lib/musbox/mbwl-menu/mbwl_menu; in the repo: lib/mbwl-menu/mbwl_menu
+    sys.path += [os.path.join(here, "..", ".."), os.path.join(here, "..", "..", "scripts")]
     try:
-        out = subprocess.run(["mbwl-header", name], capture_output=True, text=True, timeout=10).stdout
-    except (OSError, subprocess.SubprocessError):
+        import mbwl_header  # in this process: a second python start is slower than loading the picture
+    except ImportError:
         return []
-    return parse(out)[ROOT]
+    return parse(mbwl_header.row(name))[ROOT]
+
+
+def settings_menus() -> dict:
+    """The settings panel as a submenu of the start menu."""
+    try:
+        out = subprocess.run(["mbwl-settings", "--csv", "--no-header"], capture_output=True, text=True, timeout=30).stdout
+    except (OSError, subprocess.SubprocessError):
+        return {}
+    return {"settings" if tag == ROOT else tag: [i for i in items if not i.desc.startswith("<<<")] for tag, items in parse(out).items()}
+
+
+class Background:
+    """A job in a thread: start() begins it, calling the object also waits for the result."""
+
+    def __init__(self, job):
+        self.result: list = []
+        self.lock = threading.Lock()
+        self.thread = threading.Thread(target=lambda: self.result.append(job()), daemon=True)
+
+    def start(self) -> None:
+        with self.lock:
+            if not self.thread.ident:
+                self.thread.start()
+
+    def __call__(self) -> dict:
+        self.start()
+        self.thread.join()
+        return self.result[0] if self.result else {}
 
 
 def close(lock: str) -> None:
@@ -88,14 +120,14 @@ if args.csv_cmd:
 else:
     csvs = args.csv or default_csvs()
     menus = read_csv(csvs)
+pending = None
 if any(i.submenu == "settings" for items in menus.values() for i in items) and "settings" not in menus:
-    # the settings panel as a submenu of the start menu
-    sub = parse(subprocess.run(["mbwl-settings", "--csv", "--no-header"], capture_output=True, text=True).stdout)
-    for tag, items in sub.items():
-        menus["settings" if tag == ROOT else tag] = [i for i in items if not i.desc.startswith("<<<")]
+    pending = Background(settings_menus)  # slow: the menu shows without waiting for it
 if "lx-apps" in menus or any(i.submenu == "lx-apps" for items in menus.values() for i in items):
     xdgapps.build(menus)
 if args.dump:
+    if pending:
+        menus.update(pending())
     print(dump(menus))
     sys.exit(0)
 
@@ -105,6 +137,9 @@ if not any(menus.values()):
 toggle(lock)
 try:
     from .window import run
+    if pending and args.tag != ROOT:
+        menus.update(pending())
+        pending = None
     if start_menu and args.tag == ROOT:
         menus[ROOT][:0] = header("start")
     cfg = config.load(args.config)
@@ -136,7 +171,7 @@ try:
         cfg["in_place"] = "false"  # bar and context menus always fly out
     config.apply_colors(cfg, os.path.join(CFG_DIR, "colors.conf"))
     reload = (lambda: parse(subprocess.run(["sh", "-c", args.csv_cmd], capture_output=True, text=True, timeout=30).stdout)) if args.csv_cmd else None
-    run(menus, cfg, args.tag, at_pointer, reload)
+    run(menus, cfg, args.tag, at_pointer, reload, pending)
 finally:
     try:
         os.remove(lock)

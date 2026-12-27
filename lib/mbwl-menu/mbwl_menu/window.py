@@ -194,10 +194,11 @@ def column_offsets(widths: list[int], room: int) -> list[int]:
 
 
 class MenuWindow(Gtk.Window):
-    def __init__(self, menus: dict[str, list[Item]], cfg: dict[str, str], tag: str = ROOT, at=None, reload=None, mon=None):
+    def __init__(self, menus: dict[str, list[Item]], cfg: dict[str, str], tag: str = ROOT, at=None, reload=None, mon=None, pending=None):
         super().__init__()
         self.menus, self.cfg, self.at, self.reload, self.mon = menus, cfg, at, reload, mon
         self.head_widget = None
+        self.pending = pending
         self.refreshing = False
         self.refresh_again = False
         self.glyph_font = self._glyph_font() if cfg.get("glyph_icons") == "true" else ""
@@ -405,8 +406,22 @@ class MenuWindow(Gtk.Window):
             res.append(it)
         return res
 
+    def merge_pending(self) -> None:
+        """Add the menus still being built in the background; waits when they are not ready."""
+        if self.pending:
+            wait, self.pending = self.pending, None
+            self.menus.update(wait())
+
+    def _pending_ready(self) -> bool:
+        self.merge_pending()
+        if self.entry.get_text():
+            self.on_search()
+        return False
+
     def load(self, tag: str) -> None:
         """A ^pipe() runs when its flyout opens, not when its parent is listed (a list can hold hundreds)."""
+        if tag not in self.menus and not tag.startswith("pipe:"):
+            self.merge_pending()
         if tag.startswith("pipe:") and tag not in self.menus:
             self.menus[tag] = run_pipe(tag[5:])
 
@@ -1027,9 +1042,16 @@ class MenuWindow(Gtk.Window):
         self.destroy()
 
 
-def run(menus, cfg, tag=ROOT, at_pointer=False, reload=None) -> None:
+def run(menus, cfg, tag=ROOT, at_pointer=False, reload=None, pending=None) -> None:
     # a centered or edge menu opens on the output under the pointer
     placed = cfg["menu_halign"] != "left" or cfg["menu_valign"] == "center"
     found = locate_pointer() if at_pointer or placed else None
-    MenuWindow(menus, cfg, tag, found if at_pointer else None, reload, found[2] if found else None)
+    win = MenuWindow(menus, cfg, tag, found if at_pointer else None, reload, found[2] if found else None, pending)
+    if pending:  # after the first paint
+        def drawn(*_):  # started any earlier it takes CPU from drawing the menu
+            win.disconnect(handler)
+            threading.Thread(target=lambda: (pending(), GLib.idle_add(win._pending_ready)), daemon=True).start()
+            return False
+
+        handler = win.connect_after("draw", drawn)
     Gtk.main()
