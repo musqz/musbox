@@ -142,7 +142,7 @@ def config_diffs() -> str:
         subs += f"^tag(diff_{name})\n^sep({label})\n"
         if state == "differs":
             subs += f'Compare and edit in meld,mbwl-settings --do "mbwl-reset-wl -c {name}{reload}" --tag confdiff,document-edit\n'
-        subs += f'Reset to default (keeps a backup),mbwl-settings --do "mbwl-reset-wl {name}{reload}" --tag confdiff,edit-undo\n'
+        subs += f'Reset,mbwl-settings --do "mbwl-reset-wl {name}{reload}" --tag confdiff,edit-undo\n'
     return top + subs
 
 
