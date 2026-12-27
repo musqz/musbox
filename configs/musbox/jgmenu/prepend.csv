@@ -1,16 +1,12 @@
 ^sep(Favorites)
 . favorites.csv
 ^sep()
-Settings,^checkout(settings),preferences-system
-Sessions,^pipe(mbwl-session csv),window
-^sep()
 Applications,^checkout(lx-apps),applications-other
 ^sep()
 Screenshot,^pipe(mbwl-capture menu shot),camera-photo
 Screen recording,^pipe(mbwl-capture menu rec),media-record
-Lock screen,mbwl-lock,system-lock-screen
 ^sep()
-Settings,mbwl-settings,applications-utilities
+Settings,^checkout(settings),applications-utilities
 ^sep()
 Exit,mbwl-exit,system-shutdown
 
