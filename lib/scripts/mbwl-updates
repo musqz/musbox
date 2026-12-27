@@ -224,7 +224,9 @@ mirrors() {
         fasttrack) term "update mirrors" 'sudo pacman-mirrors -f 5' ;;
         continent) term "update mirrors" 'sudo pacman-mirrors --continent' ;;
         all) term "update mirrors" 'sudo env -u DISPLAY pacman-mirrors -i -c all' ;;
-        reflector) term "update mirrors" 'sudo reflector --latest 20 --protocol https --sort rate --save /etc/pacman.d/mirrorlist' ;;
+        reflector) term "update mirrors" 'if sudo reflector --latest 20 --protocol https --sort rate --save /etc/pacman.d/mirrorlist; then
+            echo; echo "==> Saved to /etc/pacman.d/mirrorlist:"; grep "^Server" /etc/pacman.d/mirrorlist
+        else echo; echo "==> reflector failed, see the messages above"; fi' ;;
         *) echo "usage: ${0##*/} mirrors [fasttrack|continent|all|reflector]" >&2; return 2 ;;
     esac
 }
