@@ -56,7 +56,7 @@ $ mbwl-version
 █████████████  █████████████
 ```
 
-- `./install.sh` Installs the missing packages and `musbox`; builds `skippy-wl`, `tabdock`, `jumpapp-ng`, `fittsmon` and `fittsmon-wl-gui` from git, and `wlrctl` and `gmrun` from the AUR if your repos lack them.
+- `./install.sh` Installs the missing packages and `musbox`; builds `skippy-wl`, `tabdock`, `jumpapp-ng`, `fittsmon`, `fittsmon-wl-gui` and `beautysolar-icon-theme` from git, and `wlrctl` and `gmrun` from the AUR if your repos lack them.
 - Pick *Musbox* at the login screen.
 - Config lives in `~/.config/musbox/`. Other sessions are not touched.
 - `./install.sh --uninstall` removes the packages the script installed.
