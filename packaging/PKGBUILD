@@ -10,7 +10,8 @@ depends=('python' 'python-gobject' 'python-pywayland' 'python-cairo' 'glib2' 'gd
          'swaybg' 'swayidle' 'swaylock' 'kanshi' 'kitty' 'grim' 'slurp' 'wf-recorder' 'wlr-randr' 'wlopm'
          'wtype' 'wlrctl' 'wl-clipboard' 'yad' 'libnotify' 'mpv' 'playerctl' 'imagemagick' 'geany' 'gmrun'
          'xdotool' 'xorg-xprop' 'xorg-xwininfo' 'xorg-xrandr')
-optdepends=('swaylock-effects: lock screen clock and blurred live screen (replaces swaylock)'
+optdepends=('meld: compare and edit changed configs'
+            'swaylock-effects: lock screen clock and blurred live screen (replaces swaylock)'
             'greetd: the login screen of mbwl-greeter (mbwl-greeter switch)'
             'polkit: applying the login screen settings'
             'ttf-nerd-fonts-symbols: glyph icons in the bar and the menus'

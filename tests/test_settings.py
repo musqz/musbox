@@ -158,6 +158,17 @@ class SettingsTest(unittest.TestCase):
         self.assertEqual(len([k for k in picks if k.startswith(("◉", "○")) and "Default" not in k]), 7)
         self.assertIn("○ Default", picks)
 
+    def test_config_diffs_menu(self):
+        st.LISTS = [os.path.join(root, "lists", "settings.csv")]
+        st.output = lambda *cmd: "rc  differs /x\nmenu  same /y\n" if cmd == ("mbwl-reset-wl",) else ""
+        st.status = lambda tool: {}
+        st.header = lambda: ""
+        menus = parse(st.render())
+        self.assertIn("confdiff", menus)
+        cmds = [i.cmd for i in menus["diff_rc"] if i.kind == "item"]
+        self.assertTrue(any("mbwl-reset-wl -c rc" in c for c in cmds))
+        self.assertNotIn("diff_menu", menus)
+
     def test_clock_command_keeps_format_and_quotes(self):
         items = self.items(self.render({}), "barclock")
         self.assertIn("'clock_format=%a %d %b %H:%M'", items["○ Date and time"].cmd)

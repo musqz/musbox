@@ -560,9 +560,10 @@ Bluetooth,blueman-manager,bluetooth
 Displays,wdisplays,video-display
 Save screen layout,mbwl-displays save,document-save
 ^sep(Config)
-Config differences,mbwl-term -e sh -c 'mbwl-reset-wl; read -r',edit-undo
+Config differences,^checkout(confdiff),edit-undo
 Config folder,pcmanfm $HOME/.config/musbox,folder
 {workspace_icons}
+{config_diffs}
 {colorize_panel}
 
 ^tag(lock)
