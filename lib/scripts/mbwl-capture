@@ -223,9 +223,16 @@ case $view in
         item "Click a screen" "mbwl-shot save output" ;;
     window)
         echo '^sep(Window)'
-        while IFS=$'\t' read -r id app title; do
-            name=${title:-$app}
+        # not "read": tab is IFS whitespace, so an empty app_id would shift the title into it
+        while IFS= read -r line; do
+            id=${line%%$'\t'*} rest=${line#*$'\t'}
+            app=${rest%%$'\t'*} name=${rest#*$'\t'}
+            app=${app//[,~]/ }
             name=${name//[,~<>&]/ }
+            name=${name//\"\"\"/ }
+            # a row starting with # @ . or ^ is read as menu syntax
+            [[ $name =~ ^[#@.^\ ]*(.*)$ ]] && name=${BASH_REMATCH[1]}
+            name=${name:-${app:-Window}}
             (( ${#name} <= 40 )) || name=${name:0:39}…
             item "$name" "mbwl-shot save window $id" "$app"
         done < <(mbwl-windows) ;;
