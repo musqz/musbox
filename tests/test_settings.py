@@ -168,6 +168,7 @@ class SettingsTest(unittest.TestCase):
         cmds = [i.cmd for i in menus["diff_rc"] if i.kind == "item"]
         self.assertTrue(any("mbwl-reset-wl -c rc" in c for c in cmds))
         self.assertEqual([i.cmd for i in menus["diff_menu"] if i.desc == "Open folder"], ["pcmanfm /"])
+        self.assertEqual([i.cmd for i in menus["diff_menu"] if i.desc == "Edit file"], ["geany /y"])
         self.assertFalse(any("mbwl-reset-wl" in i.cmd for i in menus["diff_menu"] if i.kind == "item"))
 
     def test_clock_command_keeps_format_and_quotes(self):

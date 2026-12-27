@@ -132,6 +132,9 @@ def config_diffs() -> str:
     """The configs of mbwl-reset-wl, each with a submenu; a changed one can be edited in meld or reset."""
     rows = [line.split(maxsplit=2) for line in output("mbwl-reset-wl").splitlines() if line.strip()]
     top, subs = "^tag(confdiff)\n^sep(Config differences)\n", ""
+    # not xdg-open: that would hand rc.xml or a csv to a browser or spreadsheet
+    app = output("xdg-mime", "query", "default", "text/plain").strip()
+    editor = f"gtk-launch {shlex.quote(app)}" if app else "geany"
     for name, state, path in rows:
         label = f"{name}: {state}"
         top += f"{label},^checkout(diff_{name}),{'document-edit' if state in ('differs', 'missing') else 'object-select'}\n"
@@ -139,6 +142,8 @@ def config_diffs() -> str:
         subs += f"^tag(diff_{name})\n^sep({label})\n"
         if state == "differs":
             subs += f'Compare and edit in meld,mbwl-settings --do "mbwl-reset-wl -c {name}{reload}" --tag confdiff,document-edit\n'
+        if state != "missing":
+            subs += f"Edit file,{editor} {shlex.quote(path)},document-edit\n"
         subs += f"Open folder,pcmanfm {shlex.quote(os.path.dirname(path))},folder\n"
         if state in ("differs", "missing"):
             subs += f'Reset,mbwl-settings --do "mbwl-reset-wl {name}{reload}" --tag confdiff,edit-undo\n'
