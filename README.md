@@ -35,6 +35,25 @@ makepkg -si
 
 ```
 
+```
+$ mbwl-version
+
+████████████   █████████████
+████████████   █████████████   musbox    0.2.0beta5-1
+████████▀▀▀█▄▄▄██▀▀▀████████   labwc     0.20.3
+████████   ██████   ████████   wlroots   0.20.2
+████████   ██████   ████████   waybar    0.16.0
+████████   ██████   ████████   gtk       1:3.24.52-2
+▀▀▀▀▀▀▀▀   ▀▀▀▀▀▀   ▀▀▀▀▀▀▀▀   python    3.14.10-1
+▄▄▄▄▄   ▄▄▄▄▄  ▄▄▄▄▄▄▄▄▄▄▄▄▄   system    Mabox Linux
+█████   █████  █████▀▀▀▀▀▀▀▀   kernel    7.3.9-1-MANJARO
+█████   █████  █████           session   labwc:wlroots
+█████   █████  █████████████   config    ~/.config/musbox
+█████   █████  ▀▀▀▀▀▀▀▀█████   scripts   /usr/lib/musbox
+█████▄▄▄█████          █████   project   https://github.com/musqz/musbox
+█████████████  █████████████
+```
+
 - `./install.sh` Installs the missing packages and `musbox`; builds `skippy-wl`, `tabdock`, `jumpapp-ng`, `fittsmon` and `fittsmon-wl-gui` from git, and `wlrctl` and `gmrun` from the AUR if your repos lack them.
 - Pick *Musbox* at the login screen.
 - Config lives in `~/.config/musbox/`. Other sessions are not touched.
