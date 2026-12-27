@@ -8,6 +8,7 @@ swayidle
 swaylock
 kanshi
 kitty
+nwg-look
 grim
 slurp
 wf-recorder
