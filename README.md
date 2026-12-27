@@ -6,7 +6,7 @@
   <img src="docs/img/logo-solar.svg" width="96" alt="Solar logo">
 </p>
 
-<h3 align="center">Labwc session for Mabox linux system: waybar, mbwl-menu, conky.</h3>
+<h3 align="center">A Labwc session for Mabox Linux, built for my own use and fun, and shared for anyone who wants it.: waybar, mbwl-menu, conky.</h3>
 
 <h4 align="center">Beta: config files and hotkeys can change between releases.</h4>
 
