@@ -10,7 +10,7 @@
 
 <h4 align="center">Beta: config files and hotkeys can change between releases.</h4>
 
-Only tested on Mabox so far. The goal is to work on all Arch-based distros.
+The goal is to work on all Arch-based distros.
 Created and developed with claude-code pro.
 
 <p align="center">
