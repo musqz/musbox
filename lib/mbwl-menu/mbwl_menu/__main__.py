@@ -94,6 +94,7 @@ def toggle(lock: str) -> None:
 ap = argparse.ArgumentParser(prog="mbwl-menu")
 ap.add_argument("--csv", action="append", help="menu csv; repeat to concatenate")
 ap.add_argument("--csv-cmd", help="command whose output is the menu csv")
+ap.add_argument("--first-cmd", help="quick csv of the root menu only, shown while --csv-cmd builds the rest")
 ap.add_argument("--width", type=int, help="menu width in pixels, instead of menu_width; columns still grow for long titles unless grow is false")
 ap.add_argument("--max-height", type=int, help="tallest column in pixels; longer lists scroll")
 ap.add_argument("--center", action="store_true", help="open in the middle of the screen (the start menu follows its own setting)")
@@ -111,16 +112,23 @@ if args.close:
     sys.exit(0)
 start_menu = not (args.csv or args.csv_cmd)  # only the root menu gets a header
 
-if args.csv_cmd:
+def run_csv(cmd: str) -> dict:
     try:
-        out = subprocess.run(["sh", "-c", args.csv_cmd], capture_output=True, text=True, timeout=120).stdout
+        out = subprocess.run(["sh", "-c", cmd], capture_output=True, text=True, timeout=120).stdout
     except subprocess.SubprocessError:
-        sys.exit(f"mbwl-menu: {args.csv_cmd} failed or timed out")
-    menus = parse(out)
+        sys.exit(f"mbwl-menu: {cmd} failed or timed out")
+    return parse(out)
+
+
+pending = None
+if args.csv_cmd and args.first_cmd and args.tag == ROOT:
+    menus = run_csv(args.first_cmd)
+    pending = Background(lambda: run_csv(args.csv_cmd))
+elif args.csv_cmd:
+    menus = run_csv(args.csv_cmd)
 else:
     csvs = args.csv or default_csvs()
     menus = read_csv(csvs)
-pending = None
 if any(i.submenu == "settings" for items in menus.values() for i in items) and "settings" not in menus:
     pending = Background(settings_menus)  # slow: the menu shows without waiting for it
 if "lx-apps" in menus or any(i.submenu == "lx-apps" for items in menus.values() for i in items):
