@@ -1,0 +1,42 @@
+#!/usr/bin/env python3
+"""List the open windows as "identifier<TAB>app_id<TAB>title"; grim -T takes the identifier."""
+import os
+import sys
+
+from pywayland.client import Display
+from pywayland.protocol.ext_foreign_toplevel_list_v1 import ExtForeignToplevelListV1
+
+
+def main() -> None:
+    display = Display()
+    display.connect()
+    windows: dict = {}
+    lists: list = []
+
+    def on_toplevel(_list, handle):
+        info = windows[handle] = {}
+        for event in ("identifier", "app_id", "title"):
+            handle.dispatcher[event] = lambda _h, value, key=event: info.__setitem__(key, value)
+
+    def on_global(registry, name, interface, _version):
+        if interface == "ext_foreign_toplevel_list_v1":
+            toplevels = registry.bind(name, ExtForeignToplevelListV1, 1)
+            toplevels.dispatcher["toplevel"] = on_toplevel
+            lists.append(toplevels)
+
+    registry = display.get_registry()
+    registry.dispatcher["global"] = on_global
+    display.roundtrip()  # globals
+    display.roundtrip()  # handles
+    display.roundtrip()  # their names
+    if not lists:
+        sys.exit("mbwl-windows: the compositor cannot list windows")
+    for info in windows.values():
+        if "identifier" in info:
+            print("\t".join(" ".join(info.get(k, "").split()) for k in ("identifier", "app_id", "title")))
+
+
+if __name__ == "__main__":
+    main()
+    sys.stdout.flush()
+    os._exit(0)  # pywayland crashes in interpreter teardown

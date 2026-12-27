@@ -206,6 +206,7 @@ case $view in
             item "Screen" "mbwl-shot save screen" video-display
         fi
         item "Select area" "mbwl-shot save area" transform-crop
+        sub "Select window" window window-new
         echo '^sep(Options)'
         sub "Timer" "timer" appointment-soon
         if [[ $(setting annotate off) == on ]]; then
@@ -220,6 +221,21 @@ case $view in
     oneshot)
         for o in "${outputs[@]}"; do item "$o" "mbwl-shot save output $o"; done
         item "Click a screen" "mbwl-shot save output" ;;
+    window)
+        echo '^sep(Window)'
+        # not "read": tab is IFS whitespace, so an empty app_id would shift the title into it
+        while IFS= read -r line; do
+            id=${line%%$'\t'*} rest=${line#*$'\t'}
+            app=${rest%%$'\t'*} name=${rest#*$'\t'}
+            app=${app//[,~]/ }
+            name=${name//[,~<>&]/ }
+            name=${name//\"\"\"/ }
+            # a row starting with # @ . or ^ is read as menu syntax
+            [[ $name =~ ^[#@.^\ ]*(.*)$ ]] && name=${BASH_REMATCH[1]}
+            name=${name:-${app:-Window}}
+            (( ${#name} <= 40 )) || name=${name:0:39}…
+            item "$name" "mbwl-shot save window $id" "$app"
+        done < <(mbwl-windows) ;;
     timer)
         screen='save screen'
         if (( ${#outputs[@]} > 1 )); then

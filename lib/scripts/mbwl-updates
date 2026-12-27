@@ -57,7 +57,8 @@ notify() {
     [[ -f $off_flag ]] && return
     local body=$1
     if command -v notify-send.sh >/dev/null; then
-        notify-send.sh -a Updates -d "mbwl-settings --tag updates" -o "Update:mbwl-settings --tag updates" \
+        local open="mbwl-menu --at-pointer --csv-cmd 'mbwl-updates --menu bar'"
+        notify-send.sh -a Updates -d "$open" -o "Update:$open" \
             -o "Never show:mbwl-updates notify off" "Updates available" "$body" >/dev/null 2>&1 9>&- 8>&- &
     else
         notify-send -a Updates "Updates available" "$body" || true
@@ -223,7 +224,9 @@ mirrors() {
         fasttrack) term "update mirrors" 'sudo pacman-mirrors -f 5' ;;
         continent) term "update mirrors" 'sudo pacman-mirrors --continent' ;;
         all) term "update mirrors" 'sudo env -u DISPLAY pacman-mirrors -i -c all' ;;
-        reflector) term "update mirrors" 'sudo reflector --latest 20 --protocol https --sort rate --save /etc/pacman.d/mirrorlist' ;;
+        reflector) term "update mirrors" 'if sudo reflector --latest 20 --protocol https --sort rate --save /etc/pacman.d/mirrorlist; then
+            echo; echo "==> Saved to /etc/pacman.d/mirrorlist:"; grep "^Server" /etc/pacman.d/mirrorlist
+        else echo; echo "==> reflector failed, see the messages above"; fi' ;;
         *) echo "usage: ${0##*/} mirrors [fasttrack|continent|all|reflector]" >&2; return 2 ;;
     esac
 }
@@ -278,10 +281,14 @@ toggle_notify() {
 
 menu() {
     local bar=${1:-} n=0 s orph mirrors_here sum
+    if [[ -z $bar ]]; then
+        echo "^sep(Updates)"
+        echo "Check every,^checkout(updatesint),appointment-soon"
+        echo "{updates:notify} Notify when updates are found,mbwl-settings --do \"mbwl-updates notify toggle\" --tag updates,preferences-system-notifications,,toggle=1"
+        return
+    fi
     for s in "${SOURCES[@]}"; do n=$((n + $(count "$dir/$s"))); done
     orph=$(pacman -Qtdq 2>/dev/null | grep -c . || true)
-    # in the settings panel a choice reopens the panel; the bar menu just runs it
-    run() { if [[ $bar ]]; then echo "$1,$2,$3"; else echo "$1,mbwl-settings --do \"$2\" --tag updates,$3"; fi; }
     sum=$(summary)
     if (( n )); then echo "^sep($n updates: ${sum//, / / })"; else echo "^sep(System up to date)"; fi
     (( n )) && echo "View updates ($n),mbwl-updates list,view-list-details"
@@ -292,7 +299,7 @@ menu() {
         (( $(count "$dir/$s") )) && echo "${s^} ($(count "$dir/$s")),mbwl-updates upgrade $s,package-x-generic"
     done
     echo "^sep()"
-    run "Check now" "mbwl-updates check" view-refresh
+    echo "Check now,mbwl-updates check,view-refresh"
     (( orph )) && echo "Remove orphans ($orph),mbwl-updates orphans,user-trash"
     mirror_entries() {
         if command -v pacman-mirrors >/dev/null; then
@@ -304,18 +311,10 @@ menu() {
         fi
     }
     mirrors_here=$(mirror_entries)
-    if [[ -n $mirrors_here ]]; then
-        if [[ $bar ]]; then echo "^sep(Mirrors)"; echo "$mirrors_here"; else echo "Mirrors,^checkout(updatesmirrors),applications-internet"; fi
-    fi
+    if [[ -n $mirrors_here ]]; then echo "^sep(Mirrors)"; echo "$mirrors_here"; fi
     echo "About the update checker,mbwl-updates info,help-about"
     echo "^sep()"
-    if [[ $bar ]]; then
-        echo "Updates settings,mbwl-settings --tag updates,preferences-system"
-    else
-        echo "Check every,^checkout(updatesint),appointment-soon"
-        echo "{updates:notify} Notify when updates are found,mbwl-settings --do \"mbwl-updates notify toggle\" --tag updates,preferences-system-notifications,,toggle=1"
-        [[ -n $mirrors_here ]] && printf '\n^tag(updatesmirrors)\n^sep(Mirrors)\n%s\n' "$mirrors_here"
-    fi
+    echo "Updates settings,mbwl-settings --tag updates,preferences-system"
 }
 
 case ${1:-check} in

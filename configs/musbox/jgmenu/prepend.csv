@@ -6,7 +6,7 @@ Applications,^checkout(lx-apps),applications-other
 Screenshot,^pipe(mbwl-capture menu shot),camera-photo
 Screen recording,^pipe(mbwl-capture menu rec),media-record
 ^sep()
-Settings,^checkout(settings),applications-utilities
+Musbox settings,^checkout(settings),applications-utilities
 ^sep()
 Exit,mbwl-exit,system-shutdown
 
