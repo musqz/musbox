@@ -11,7 +11,7 @@ Bar,^checkout(bar),preferences-desktop
 Logo,^checkout(logo),mbwl-mus
 ^sep(Tools)
 Equalizer bands...,mbwl-eq-gui,multimedia-volume-control
-Conky manager,mbwl-conky manager,preferences-system
+Conky,^checkout(conky),preferences-system
 Ripper,mbwl-ripper,folder-videos
 Cava,^checkout(cava),office-chart-bar
 ^sep(Session)
@@ -27,6 +27,11 @@ Default apps,^checkout(defaultapps),applications-other
 System,^checkout(system),computer
 ^sep()
 Reload labwc,labwc -r,view-refresh
+
+^tag(conky)
+^sep(Conky)
+{conky:running} Conky on/off,mbwl-settings --do "mbwl-conky toggle; sleep 0.5" --tag conky,preferences-system,,toggle=1
+Conky manager,mbwl-conky manager,preferences-system
 
 ^tag(bar)
 ^sep(Bar)
@@ -171,8 +176,6 @@ Clock font,^pipe(mbwl-bar --fonts),preferences-desktop-font
 ^tag(barpager)
 ^sep(Labels)
 {bar:pager_label=icon} Icons,mbwl-settings --do "mbwl-bar set pager_label=icon" --tag barpager,view-grid
-{bar:pager_label=name} Names,mbwl-settings --do "mbwl-bar set pager_label=name" --tag barpager,view-grid
-{bar:pager_label=dot} Dots,mbwl-settings --do "mbwl-bar set pager_label=dot" --tag barpager,view-grid
 {bar:pager_label=numdot} Numbers and dots,mbwl-settings --do "mbwl-bar set pager_label=numdot" --tag barpager,view-grid
 Workspace icons,^checkout(wsicons),face-smile
 Add a workspace,mbwl-settings --do "mbwl-workspaces add" --tag barpager,list-add

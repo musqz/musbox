@@ -88,9 +88,9 @@ class SettingsTest(unittest.TestCase):
         self.assertIn("○ Above windows", position)
 
     def test_pager_label_markers(self):
-        items = self.items(self.render({"pager_label": "dot"}), "barpager")
-        self.assertIn("◉ Dots", items)
-        self.assertIn("○ Icons", items)
+        items = self.items(self.render({"pager_label": "icon"}), "barpager")
+        self.assertIn("◉ Icons", items)
+        self.assertIn("○ Numbers and dots", items)
 
     def test_one_tag_for_a_context_menu(self):
         self.render({})

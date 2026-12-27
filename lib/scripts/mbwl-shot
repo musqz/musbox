@@ -1,22 +1,23 @@
 #!/usr/bin/env bash
 # Screenshot with grim and slurp.
-# usage: mbwl-shot [--delay SECONDS] copy|save area|screen|output [NAME]
+# usage: mbwl-shot [--delay SECONDS] copy|save area|screen|output|window [NAME]
 #   copy  put the image on the clipboard
 #   save  write it to the screenshot folder (mbwl-capture-dir shot) and copy it too
-#   area  drag a region; screen = all outputs; output = NAME, or click an output
+#   area  drag a region; screen = all outputs; output = NAME, or click an output; window = NAME from mbwl-windows
 #   shot_format (png, jpg, webp) and annotate (on: open the saved file in satty) are set in ~/.config/musbox/capture.conf
 set -euo pipefail
 
 delay=0
 if [[ ${1-} == --delay ]]; then delay=${2:?seconds}; shift 2; fi
 action=${1-} target=${2-}
-[[ $action == copy || $action == save ]] && [[ $target == area || $target == screen || $target == output ]] || {
+[[ $action == copy || $action == save ]] && [[ $target == area || $target == screen || $target == output || $target == window ]] || {
     sed -n '2,8p' "$0" | sed 's/^# \?//' >&2; exit 2; }
 
 args=()
 case $target in
     area) geo=$(slurp) || exit 0; args=(-g "$geo") ;;
     output) out=${3-}; [[ -n $out ]] || { out=$(slurp -o -r -f '%o') || exit 0; }; args=(-o "$out") ;;
+    window) args=(-T "${3:?window}") ;;
 esac
 ((delay > 0)) && sleep "$delay"
 
