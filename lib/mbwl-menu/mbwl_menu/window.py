@@ -312,6 +312,7 @@ class MenuWindow(Gtk.Window):
             if tag in self.searches:  # a search result stays until the text changes
                 new.setdefault(tag, items)
         self.menus = new
+        self.pending = None  # newer than what the background job returns
         self.set_header()
         for ci, col in enumerate(self.cols):
             if ci >= len(self.cols):
