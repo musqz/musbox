@@ -129,20 +129,19 @@ def workspace_icons() -> str:
 
 
 def config_diffs() -> str:
-    """The configs of mbwl-reset-wl; a changed one has a submenu to edit it in meld or reset it."""
-    rows = [line.split()[:2] for line in output("mbwl-reset-wl").splitlines() if line.strip()]
+    """The configs of mbwl-reset-wl, each with a submenu; a changed one can be edited in meld or reset."""
+    rows = [line.split(maxsplit=2) for line in output("mbwl-reset-wl").splitlines() if line.strip()]
     top, subs = "^tag(confdiff)\n^sep(Config differences)\n", ""
-    for name, state in rows:
+    for name, state, path in rows:
         label = f"{name}: {state}"
-        if state not in ("differs", "missing"):
-            top += f'{label},mbwl-settings --do true --tag confdiff,object-select\n'
-            continue
-        top += f"{label},^checkout(diff_{name}),document-edit\n"
+        top += f"{label},^checkout(diff_{name}),{'document-edit' if state in ('differs', 'missing') else 'object-select'}\n"
         reload = " && mbwl-settings --reload" if name in ("rc", "menu") else ""
         subs += f"^tag(diff_{name})\n^sep({label})\n"
         if state == "differs":
             subs += f'Compare and edit in meld,mbwl-settings --do "mbwl-reset-wl -c {name}{reload}" --tag confdiff,document-edit\n'
-        subs += f'Reset,mbwl-settings --do "mbwl-reset-wl {name}{reload}" --tag confdiff,edit-undo\n'
+        subs += f"Open folder,pcmanfm {shlex.quote(os.path.dirname(path))},folder\n"
+        if state in ("differs", "missing"):
+            subs += f'Reset,mbwl-settings --do "mbwl-reset-wl {name}{reload}" --tag confdiff,edit-undo\n'
     return top + subs
 
 
