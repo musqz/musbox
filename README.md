@@ -6,7 +6,7 @@
   <img src="docs/img/logo-solar.svg" width="96" alt="Solar logo">
 </p>
 
-<h3 align="center">A Labwc session for Arch based Linux, built for my own use and fun, and shared for anyone who wants it. Build and running on Mabox. Testing on Endeavouros lxqt installation.</h3>
+<h3 align="center">A Labwc session for Arch based Linux, built for my own use and fun, and shared for anyone who wants to try it. Build and running on Mabox. Testing on Endeavouros lxqt installation.</h3>
 
 <h4 align="center">Beta: config files and hotkeys can change between releases.</h4>
 
