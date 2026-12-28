@@ -18,6 +18,8 @@ THEME_FALLBACK = {"pacman": ("system-software-update",), "ghost": ("system-softw
                   "preferences-desktop-icons": ("preferences-desktop-theme",)}
 
 GLYPHS = {
+    "display-brightness": "\U000F00DF",  # md-brightness_6
+    "dialog-warning": "\U000F0026",  # md-alert
     "view-list-details": "\U000F0279",  # md-format_list_bulleted
     "appointment-soon": "\U000F0150",  # md-clock_outline
     "zoom-original": "\U000F0349",  # md-magnify

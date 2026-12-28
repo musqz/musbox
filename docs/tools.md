@@ -35,6 +35,7 @@ Tools live in `/usr/lib/musbox`, which the session puts in `PATH`.
 | `mbwl-keys` | Hotkey list as a menu csv (`W-k`) |
 | `mbwl-reset-wl` | Compare or reset the session config |
 | `mbwl-powercfg` | Idle settings: `status`, `set KEY=VALUE`, `toggle screen\|lock\|hide`, `start` (swayidle and the pointer hider; runs at login) |
+| `mbwl-brightness` | Brightness of all monitors over DDC/CI |
 | `mbwl-screen-off`, `mbwl-screen-on` | Turn monitors off over DDC/CI |
 
 Capture folders: `~/.config/musbox/capture.conf`.

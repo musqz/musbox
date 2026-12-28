@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Brightness of every monitor over DDC/CI.
+#   mbwl-brightness up|down    step 5
+#   mbwl-brightness N          set to N percent (0-100)
+#   mbwl-brightness menu       menu rows with the current level marked
+set -u
+
+# the connected outputs' buses from sysfs: "ddcutil detect" is too slow for a key press
+buses=()
+for c in /sys/class/drm/card*-*; do
+    [[ -e $c/ddc && $(<"$c/status") == connected ]] || continue
+    b=$(readlink -f "$c/ddc")
+    buses+=("${b##*/i2c-}")
+done
+# some drivers give no ddc link
+((${#buses[@]})) || mapfile -t buses < <(ddcutil detect --brief 2>/dev/null | sed -n 's|.*I2C bus: */dev/i2c-||p')
+lock=${XDG_RUNTIME_DIR:-/tmp}/mbwl-brightness.lock
+
+set_all() {
+    local b p pids=() rc=0
+    for b in "${buses[@]}"; do
+        ddcutil --bus "$b" --noverify --skip-ddc-checks --sleep-multiplier 0.2 setvcp 10 "$@" >/dev/null 9>&- &
+        pids+=($!)
+    done
+    for p in "${pids[@]}"; do wait "$p" || rc=1; done
+    return "$rc"
+}
+
+# a held key repeats faster than the monitors answer: drop presses instead of queueing them
+step() {
+    exec 9> "$lock"
+    flock -n 9 || return 0
+    set_all "$1" 5
+}
+
+menu() {
+    local values v m
+    exec 9> "$lock"
+    flock 9
+    mapfile -t values < <(
+        for b in "${buses[@]}"; do
+            ddcutil --bus "$b" getvcp 10 --brief 2>/dev/null | awk '$4 ~ /^[0-9]+$/ {print int(($4 + 2) / 5) * 5}' &
+        done
+        wait)
+    if ((${#values[@]} == 0)); then
+        echo "No monitor with DDC/CI,true,dialog-warning"
+        return
+    fi
+    # no row is marked while the monitors differ
+    local same
+    same=$(printf '%s\n' "${values[@]}" | sort -u)
+    for ((v = 100; v >= 5; v -= 5)); do
+        [[ $v == "$same" ]] && m='◉' || m='○'
+        echo "$m $v%,mbwl-brightness $v,display-brightness,,keep=1 refresh=1"
+    done
+}
+
+case ${1:-} in
+    up)   step + ;;
+    down) step - ;;
+    menu) menu ;;
+    *)
+        [[ ${1:-} =~ ^(100|[1-9]?[0-9])$ ]] || { echo "usage: ${0##*/} up|down|menu|0-100" >&2; exit 1; }
+        exec 9> "$lock"
+        flock 9
+        set_all "$1" ;;
+esac
