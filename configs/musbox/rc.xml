@@ -343,12 +343,12 @@
     </keybind>
     <keybind key="XF86MonBrightnessUp">
       <action name="Execute">
-        <command>brightness-primary up</command>
+        <command>mbwl-brightness up</command>
       </action>
     </keybind>
     <keybind key="XF86MonBrightnessDown">
       <action name="Execute">
-        <command>brightness-primary down</command>
+        <command>mbwl-brightness down</command>
       </action>
     </keybind>
     <keybind key="F20">

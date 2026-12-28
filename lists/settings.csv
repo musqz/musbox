@@ -21,6 +21,7 @@ Updates,^checkout(updates),system-software-update
 Autostart,^checkout(autostart),system-run
 Keyboard,^checkout(keyboard),input-keyboard
 ^sep(System)
+Brightness,^pipe(mbwl-brightness menu),display-brightness
 Lock screen,^checkout(lock),system-lock-screen
 Login screen,^checkout(greeter),user-home
 Default apps,^checkout(defaultapps),applications-other
