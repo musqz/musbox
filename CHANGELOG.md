@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Set the brightness of all monitors with the brightness keys or Musbox settings → Brightness.
 
 ## 0.2.0beta7 - 2026-12-27
 - Add Settings → Conky: switch conky on or off, and open the Conky manager.
