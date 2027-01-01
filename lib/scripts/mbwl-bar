@@ -22,7 +22,7 @@ Keys: capsules true|false (every button group as a pill), blocks true|false (fla
       text plain|accent|multi (bar text in the theme text color, the accent color or a color per module),
       font (bar font family, empty = Noto Sans), dividers true|false (lines between the groups), islands true|false (left and right side as two
       rounded bars), border_color theme|text, block_colors theme|multi (with blocks: a solid color per module),
-      pager_label name|icon|dot|numdot (workspace buttons; names and icons: mbwl-workspaces),
+      pager_label name|icon|dot|blank (workspace buttons; names and icons: mbwl-workspaces),
       tray_hidden (ids of tray apps without an icon, comma separated), tray_icon_size 12-96 (pixels), wallpaper_size auto|16-96 (width of the wallpaper thumbnail, never taller than the bar; auto fills the whole button up to 96 px, ignores scale),
       wallpaper_border white|bluegrey (frame of the wallpaper thumbnail),
       caffeine true|false (a button that keeps the screen on: no screens off, no idle lock while it is on),
@@ -61,8 +61,8 @@ CAFFEINE = os.path.join(os.environ.get("XDG_RUNTIME_DIR", "/tmp"), "mbwl-caffein
 DEFAULTS = {"taskbar": "true", "pager": "true", "launchers": "true", "wallpaper": "true", "power": "true", "tray": "true", "tray_hidden": "", "volume": "true", "music": "false", "music_time": "false", "capture": "true", "caffeine": "true", "updates": "true", "icons": "glyph", "capsules": "false", "blocks": "true", "capsule_radius": "20", "tray_icon_size": "20", "wallpaper_size": "auto", "wallpaper_border": "white", "edge": "top", "width": "100", "margin": "0", "floating": "false",
             "thickness": "30", "scale": "1.0", "font_scale": "1.0", "radius": "0", "opacity": "0.6", "output": "*",
             "layer": "top", "border_width": "0", "widget_spacing": "1", "task_text": "true", "task_width": "120", "music_width": "40",
-            "clock_format": "%H:%M", "clock_command": "mbwl-cal", "clock_font": "", "clock_size": "", "pager_label": "numdot", **presets.LOOK}
-CHOICES = {"edge": ("top", "bottom"), "icons": ("glyph", "theme"), "task_text": ("true", "false"), "floating": ("true", "false"), "pager_label": ("name", "icon", "dot", "numdot"),
+            "clock_format": "%H:%M", "clock_command": "mbwl-cal", "clock_font": "", "clock_size": "", "pager_label": "dot", **presets.LOOK}
+CHOICES = {"edge": ("top", "bottom"), "icons": ("glyph", "theme"), "task_text": ("true", "false"), "floating": ("true", "false"), "pager_label": ("name", "icon", "dot", "blank"),
            "layer": ("top", "bottom", "background", "overlay"), "wallpaper_border": ("white", "bluegrey"), "text": ("plain", "accent", "multi"),
            "dividers": ("true", "false"), "islands": ("true", "false"), "border_color": ("theme", "text"), "block_colors": ("theme", "multi")}
 RANGES = {"width": (20, 100), "margin": (0, 40), "thickness": (20, 120), "scale": (0.5, 3.0),
@@ -314,8 +314,8 @@ def workspace_buttons(label: str) -> dict:
     mod = {"format": "{name}", "on-click": "activate", "disable-scroll": True, "sort-by-id": True}
     if label == "dot":
         mod.update({"format": "{icon}", "format-icons": {"active": "●", "default": "○"}})
-    elif label == "numdot":
-        mod.update({"format": "{name} {icon}", "format-icons": {"active": "◉", "default": "○"}})
+    elif label == "blank":
+        mod["format"] = " "
     elif label == "icon":
         try:
             saved = json.loads(subprocess.run([os.path.join(HERE, "mbwl-workspaces"), "icons"], capture_output=True, text=True, check=True).stdout)

@@ -157,8 +157,7 @@ class WriteTest(unittest.TestCase):
         dots = self.bars(pager_label="dot")[0]["ext/workspaces"]
         self.assertEqual((dots["format"], dots["format-icons"]["active"]), ("{icon}", "●"))
         self.assertTrue(dots["sort-by-id"])
-        nd = self.bars(pager_label="numdot")[0]["ext/workspaces"]
-        self.assertEqual((nd["format"], nd["format-icons"]["active"]), ("{name} {icon}", "◉"))
+        self.assertEqual(self.bars(pager_label="blank")[0]["ext/workspaces"]["format"], " ")
         self.assertEqual(self.bars(pager_label="icon")[0]["ext/workspaces"]["format"], "{name}")  # no rc.xml: fall back to the names
         os.makedirs(bar.CFG, exist_ok=True)
         open(os.path.join(bar.CFG, "rc.xml"), "w").write("<desktops>\n<names>\n<name>1</name>\n<name>Web</name>\n</names>\n</desktops>\n")
