@@ -177,7 +177,8 @@ Clock font,^pipe(mbwl-bar --fonts),preferences-desktop-font
 ^tag(barpager)
 ^sep(Labels)
 {bar:pager_label=icon} Icons,mbwl-settings --do "mbwl-bar set pager_label=icon" --tag barpager,view-grid
-{bar:pager_label=numdot} Numbers and dots,mbwl-settings --do "mbwl-bar set pager_label=numdot" --tag barpager,view-grid
+{bar:pager_label=dot} Dots,mbwl-settings --do "mbwl-bar set pager_label=dot" --tag barpager,view-grid
+{bar:pager_label=blank} Empty,mbwl-settings --do "mbwl-bar set pager_label=blank" --tag barpager,view-grid
 Workspace icons,^checkout(wsicons),face-smile
 Add a workspace,mbwl-settings --do "mbwl-workspaces add" --tag barpager,list-add
 Remove the last workspace,mbwl-settings --do "mbwl-workspaces remove" --tag barpager,list-remove
