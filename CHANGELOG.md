@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Choose Icons, Dots (default) or Empty for the workspace buttons; Numbers and dots is removed.
 - Set the brightness of all monitors with the brightness keys or Musbox settings → Brightness.
 
 ## 0.2.0beta7 - 2026-12-27
