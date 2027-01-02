@@ -76,6 +76,8 @@ class SettingsTest(unittest.TestCase):
         dot = "<span foreground='{}'>●</span>".format
         self.assertEqual(rows, [f"○ {dot('#eeeeee')} Plain", f"◉ {dot('#ff0000')} Accent",
                                 f"○ {dot('#00ff00')}{dot('#0000ff')} A color per module"])
+        only = [i.desc for i in parse(st.render(only="bartext"))["bartext"] if i.kind == "item" and i.desc != "<<< back"]
+        self.assertEqual(only, rows)
 
     def test_value_markers(self):
         items = self.items(self.render({"task_text": "true", "layer": "bottom", "clock_format": "%a %H:%M", "border_width": "1"}))
