@@ -21,14 +21,16 @@ cat > "$tmp/bin/wtype" <<'STUB'
 echo "$*" >> "$MB_WTYPE"
 STUB
 chmod +x "$tmp/bin/"*
+# a name of its own: capture would pick up any other running sleep
+ln -s "$(command -v sleep)" "$tmp/bin/mb-sleeper"
 export PATH=$tmp/bin:$PATH HOME=$tmp XDG_CONFIG_HOME=$tmp/.config XDG_RUNTIME_DIR=$tmp/run
 export MB_WINDOWS=$tmp/windows MB_WTYPE=$tmp/wtype MB_SESSION_WAIT=0
 ms=$root/lib/scripts/mbwl-session
 fail() { echo "FAIL $1"; exit 1; }
 
-printf '[Desktop Entry]\nName=Sleeper\nExec=sleep 5 %%U\n' > "$tmp/.local/share/applications/sleeper.desktop"
+printf '[Desktop Entry]\nName=Sleeper\nExec=mb-sleeper 5 %%U\n' > "$tmp/.local/share/applications/sleeper.desktop"
 printf '[Desktop Entry]\nName=Touch\nStartupWMClass=Toucher\nExec=touch %s/started\n' "$tmp" > "$tmp/.local/share/applications/touch.desktop"
-sleep 77 &
+mb-sleeper 77 &
 sp=$!
 printf '[Desktop Entry]\nName=Sl\nExec=sleep 5\n' > "$tmp/.local/share/applications/sl.desktop"
 
@@ -38,7 +40,7 @@ grep -qx $'firefox\tfirefox --new-window' <<<"$out" || fail "override: $out"
 grep -qx "Toucher.touch $tmp/started" <<<"$out" || fail "StartupWMClass: $out"
 grep -q '^mystery' <<<"$out" && fail "unmappable kept"
 grep -q '^q-term' <<<"$out" && fail "internal windows kept"
-grep -qx $'sleeper\tsleep 77' <<<"$out" || fail "running cmdline: $out"
+grep -qx $'sleeper\tmb-sleeper 77' <<<"$out" || fail "running cmdline: $out"
 
 "$ms" save work >/dev/null 2>&1
 [[ $("$ms" list) == $'work\t1\t3' ]] || fail "list: $("$ms" list)"
