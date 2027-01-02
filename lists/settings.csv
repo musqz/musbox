@@ -184,9 +184,7 @@ Add a workspace,mbwl-settings --do "mbwl-workspaces add" --tag barpager,list-add
 Remove the last workspace,mbwl-settings --do "mbwl-workspaces remove" --tag barpager,list-remove
 
 ^tag(bartext)
-{bar:text=plain} Plain,mbwl-settings --do "mbwl-bar set text=plain" --tag bartext,preferences-desktop-theme
-{bar:text=accent} Accent,mbwl-settings --do "mbwl-bar set text=accent" --tag bartext,preferences-desktop-theme
-{bar:text=multi} A color per module,mbwl-settings --do "mbwl-bar set text=multi" --tag bartext,preferences-desktop-theme
+{bar_text}
 
 ^tag(barwallpaper)
 ^sep(Thumbnail)
