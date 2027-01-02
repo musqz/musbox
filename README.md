@@ -12,7 +12,7 @@
 
 <p align="center">The goal is to work on all Arch-based distro's.</p>
 
-<p align="center">Be aware: Fully created and developed with Claude-code.</p>
+<p align="center">Be aware: Fully created and developed with Claude-code. Musbox is active used and developed at the same time.</p>
 
 
 <p align="center">
