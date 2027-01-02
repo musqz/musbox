@@ -23,18 +23,10 @@ jobs:
 
       - uses: actions/checkout@v4
 
-      - name: Lint
+      - name: Lint and tests
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          tests/lint.sh
-
-      - name: Tests
-        run: |
-          python3 -m unittest discover -s tests
-          for t in tests/keys.sh tests/session.sh; do
-              echo "== $t"
-              bash "$t"
-          done
+          tests/check.sh
 
       # The PKGBUILD points at a release tarball; build this checkout instead.
       - name: Build package
