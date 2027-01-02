@@ -69,6 +69,16 @@ class SettingsTest(unittest.TestCase):
         for item in items:
             self.assertRegex(item.desc, r"^[◉○] <span foreground='#[0-9a-fA-F]{6}'>●</span> ")
 
+    def test_bar_text_choices_have_a_dot_per_color(self):
+        self.render({"text": "accent"})
+        st.output = lambda *cmd: "plain #eeeeee\naccent #ff0000\nmulti #00ff00 #0000ff\n" if cmd == ("mbwl-colors", "bartext") else ""
+        rows = [i.desc for i in parse(st.render())["bartext"] if i.kind == "item" and i.desc != "<<< back"]
+        dot = "<span foreground='{}'>●</span>".format
+        self.assertEqual(rows, [f"○ {dot('#eeeeee')} Plain", f"◉ {dot('#ff0000')} Accent",
+                                f"○ {dot('#00ff00')}{dot('#0000ff')} A color per module"])
+        only = [i.desc for i in parse(st.render(only="bartext"))["bartext"] if i.kind == "item" and i.desc != "<<< back"]
+        self.assertEqual(only, rows)
+
     def test_value_markers(self):
         items = self.items(self.render({"task_text": "true", "layer": "bottom", "clock_format": "%a %H:%M", "border_width": "1"}))
         tasks = {i.desc: i for i in parse(self.render({"task_text": "true", "task_width": "200", "widget_spacing": "4"}))["tasks"] if i.kind == "item"}

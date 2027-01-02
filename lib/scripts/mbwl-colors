@@ -6,6 +6,7 @@ usage: mbwl-colors wall IMAGE [--no-reload]   set wallpaper and derive colors fr
        mbwl-colors style [NAME]               how wallpaper colors are made (calm, vibrant, muted, monochrome, contrast); NAME also recolors from the current wallpaper
        mbwl-colors follow                     switch autotheming on and recolor everything from the current wallpaper (Colorize profiles are dropped)
        mbwl-colors styles                     the styles, one per line
+       mbwl-colors bartext                    the bar text colors per choice, for the menu
        mbwl-colors list [--colors]            list palettes, with --colors each name followed by its colors
        mbwl-colors restore                    rewrite the files and start the saved wallpaper (autostart)
        mbwl-colors refresh                    rewrite the files only
@@ -326,20 +327,24 @@ def ink(color: str, c: dict[str, str], backs: list[str]) -> str:
     return hexc(h, sat, lit)
 
 
-def text_css(c: dict[str, str], blocks: bool) -> str:
-    """Bar text in the accent color or in a color per module (mbwl-bar set text=accent|multi)."""
-    mode = mbwl_conf.get("bar", "text", "plain")
-    if mode not in ("accent", "multi") or (blocks and mbwl_conf.get("bar", "block_colors", "theme") == "multi"):
-        return ""
+def text_colors(c: dict[str, str], blocks: bool, mode: str) -> dict[str, str]:
+    """The text color of each module selector with text=accent|multi."""
     if blocks:
         backs = [block_color(c, 0.42)]
     elif mbwl_conf.get("bar", "capsules", "false") == "true":
         backs = [c["bg_alt"]]
     else:
         backs = [c["bg"], c["bg_alt"]]  # workspace and taskbar buttons are bg_alt
+    return {sel: ink(c["accent"] if mode == "accent" else mix(hue, c["accent"], 0.2), c, backs) for sel, hue in TEXT_HUES.items()}
+
+
+def text_css(c: dict[str, str], blocks: bool) -> str:
+    """Bar text in the accent color or in a color per module (mbwl-bar set text=accent|multi)."""
+    mode = mbwl_conf.get("bar", "text", "plain")
+    if mode not in ("accent", "multi") or (blocks and mbwl_conf.get("bar", "block_colors", "theme") == "multi"):
+        return ""
     rules, paused, plain = [], "", []
-    for sel, hue in TEXT_HUES.items():
-        color = ink(c["accent"] if mode == "accent" else mix(hue, c["accent"], 0.2), c, backs)
+    for sel, color in text_colors(c, blocks, mode).items():
         rules.append(f"{sel} {{ color: {color}; }}")
         if "#custom-music" in sel:
             paused = f"#custom-music.paused {{ color: alpha({color}, 0.6); }}"
@@ -792,6 +797,11 @@ def main(argv: list[str]) -> None:
         mbwl_profile.use_all("follow")  # Colorize profiles pin menu, bar, cava, conky and pyradio; before apply() so one pass writes them all
         subprocess.run([os.path.join(HERE, "mbwl-menucfg"), "apply"], check=False)  # the menu keeps its own copy of profile colors
         apply(derive(wall_colors(wall), True, current_style()), "wallpaper", wall, reload)
+    elif cmd == "bartext":  # the colors each text choice gives, for the dots in the menu
+        c, blocks = mbwl_profile.colors_for("bar"), mbwl_conf.get("bar", "blocks", "true") == "true"
+        print("plain", c["fg"])
+        for mode in ("accent", "multi"):
+            print(mode, *dict.fromkeys(text_colors(c, blocks, mode).values()))
     elif cmd == "styles":
         print("\n".join(f"{n}\t{v['label']}" for n, v in STYLES.items()))
     elif cmd == "logo":
